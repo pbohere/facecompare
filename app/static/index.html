@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人脸比对测试页</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --paper: rgba(255, 251, 245, 0.94);
+      --surface: #fffdf9;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: rgba(30, 41, 59, 0.12);
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --accent-soft: #ddf4f0;
+      --danger: #b91c1c;
+      --shadow: 0 30px 80px rgba(51, 65, 85, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(217, 119, 6, 0.12), transparent 32%),
+        linear-gradient(135deg, #f8f4ec 0%, #f1ede5 100%);
+      padding: 28px 20px;
+    }
+    .shell {
+      width: min(1020px, 100%);
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+    .hero {
+      padding: 30px 30px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .content {
+      padding: 28px;
+      display: grid;
+      gap: 22px;
+    }
+    .upload-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dropzone {
+      position: relative;
+      display: block;
+      min-height: 220px;
+      border-radius: 24px;
+      border: 1px dashed rgba(15, 118, 110, 0.32);
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(248,252,251,0.96));
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .dropzone:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 118, 110, 0.5);
+      box-shadow: 0 14px 36px rgba(15, 118, 110, 0.08);
+    }
+    .dropzone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dropzone-preview {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .dropzone-body {
+      position: absolute;
+      inset: 0;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .dropzone-top h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .dropzone-top p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .dropzone-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.1);
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .toolbar {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      align-items: end;
+    }
+    .controls {
+      display: grid;
+      gap: 12px;
+      min-height: 100%;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      min-height: 44px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .slider-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px 16px 10px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .slider-head strong {
+      font-size: 18px;
+      color: var(--accent-strong);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .slider-tip {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .button-wrap {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+    }
+    button {
+      width: 100%;
+      min-height: 92px;
+      border: none;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+      color: white;
+      padding: 14px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(15, 118, 110, 0.25);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+      box-shadow: none;
+    }
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .status.error { color: var(--danger); }
+    .summary {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .faces {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .face-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .face-card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+    .face-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      border: 1px solid var(--line);
+    }
+    .json-panel {
+      background: #101828;
+      color: #dbe7ff;
+      border-radius: 22px;
+      padding: 18px;
+      overflow: hidden;
+    }
+    .json-panel h3 {
+      margin: 0 0 12px;
+      color: #f8fafc;
+      font-size: 15px;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: auto;
+      max-height: 420px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #dbe7ff;
+    }
+    @media (max-width: 800px) {
+      .content { padding: 20px; }
+      .upload-grid, .faces, .summary, .toolbar { grid-template-columns: 1fr; }
+      .button-wrap { height: auto; }
+      button { min-height: 58px; border-radius: 18px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">FastAPI · MTCNN ONNX · ArcFace ONNX</div>
+      <h1>人脸 1:1 比对测试页</h1>
+      <p class="subtitle">
+        上传两张图片后，页面会调用 <code>/api/v1/face/verify</code>。
+        你可以临时拖动阈值滑块覆盖默认阈值，并选择是否返回对齐后人脸图片。
+      </p>
+    </section>
+
+    <section class="content">
+      <div class="upload-grid">
+        <label class="dropzone" for="file1">
+          <input id="file1" type="file" accept="image/*" />
+          <img id="preview1" class="dropzone-preview" alt="图片 1 预览" />
+          <div class="dropzone-body">
+            <div class="dropzone-top">
+              <h2>图片 1</h2>
+              <p>点击或拖入图片。建议上传正脸、清晰、无遮挡的人脸照片。</p>
+            </div>
+            <div class="dropzone-bottom">
+              <span class="tag">选择图片</span>
+              <span id="name1">未选择文件</span>
+            </div>
+          </div>
+        </label>
+
+        <label class="dropzone" for="file2">
+          <input id="file2" type="file" accept="image/*" />
+          <img id="preview2" class="dropzone-preview" alt="图片 2 预览" />
+          <div class="dropzone-body">
+            <div class="dropzone-top">
+              <h2>图片 2</h2>
+              <p>可用于登录验证、人证比对或同人核验测试。</p>
+            </div>
+            <div class="dropzone-bottom">
+              <span class="tag">选择图片</span>
+              <span id="name2">未选择文件</span>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="toolbar">
+        <div class="controls">
+          <div class="control-row">
+            <label class="toggle" for="returnFaceImage">
+              <input id="returnFaceImage" type="checkbox" checked />
+              返回对齐后人脸
+            </label>
+            <div id="status" class="status">等待上传图片。</div>
+          </div>
+
+          <div class="slider-wrap">
+            <div class="slider-head">
+              <span>判定阈值</span>
+              <strong id="thresholdDisplay">0.50</strong>
+            </div>
+            <input id="thresholdSlider" type="range" min="0.30" max="0.90" step="0.01" value="0.50" />
+            <div class="slider-tip">建议先从 0.3 到 0.6 区间调试，再结合你的样本确定最终阈值。</div>
+          </div>
+        </div>
+
+        <div class="button-wrap">
+          <button id="submitBtn" type="button">开始比对</button>
+        </div>
+      </div>
+
+      <section id="summary" class="summary">
+        <div class="metric">
+          <div class="metric-label">相似度</div>
+          <div id="similarityValue" class="metric-value">-</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">判定结果</div>
+          <div id="samePersonValue" class="metric-value">-</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">使用阈值</div>
+          <div id="thresholdValue" class="metric-value">-</div>
+        </div>
+      </section>
+
+      <section id="faces" class="faces">
+        <article class="face-card">
+          <h3>对齐后人脸 1</h3>
+          <img id="face1Preview" alt="对齐后人脸 1" />
+        </article>
+        <article class="face-card">
+          <h3>对齐后人脸 2</h3>
+          <img id="face2Preview" alt="对齐后人脸 2" />
+        </article>
+      </section>
+
+      <section class="json-panel">
+        <h3>接口返回</h3>
+        <pre id="result">等待上传...</pre>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const submitBtn = document.getElementById("submitBtn");
+    const result = document.getElementById("result");
+    const statusText = document.getElementById("status");
+    const summary = document.getElementById("summary");
+    const faces = document.getElementById("faces");
+    const face1Preview = document.getElementById("face1Preview");
+    const face2Preview = document.getElementById("face2Preview");
+    const returnFaceImage = document.getElementById("returnFaceImage");
+    const similarityValue = document.getElementById("similarityValue");
+    const samePersonValue = document.getElementById("samePersonValue");
+    const thresholdValue = document.getElementById("thresholdValue");
+    const thresholdSlider = document.getElementById("thresholdSlider");
+    const thresholdDisplay = document.getElementById("thresholdDisplay");
+
+    function setStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle("error", isError);
+    }
+
+    function resetVisuals() {
+      summary.style.display = "none";
+      faces.style.display = "none";
+      face1Preview.removeAttribute("src");
+      face2Preview.removeAttribute("src");
+      similarityValue.textContent = "-";
+      samePersonValue.textContent = "-";
+      thresholdValue.textContent = "-";
+    }
+
+    function bindPreview(fileInputId, imageId, nameId) {
+      const fileInput = document.getElementById(fileInputId);
+      const image = document.getElementById(imageId);
+      const name = document.getElementById(nameId);
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) {
+          image.style.display = "none";
+          image.removeAttribute("src");
+          name.textContent = "未选择文件";
+          return;
+        }
+        name.textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = () => {
+          image.src = reader.result;
+          image.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderSummary(data) {
+      if (typeof data.similarity === "number") {
+        similarityValue.textContent = data.similarity.toFixed(6);
+      }
+      samePersonValue.textContent = data.same_person ? "同一人" : "不同人";
+      thresholdValue.textContent = String(data.threshold ?? "-");
+      summary.style.display = "grid";
+    }
+
+    function renderFaces(data) {
+      const face1 = data?.image1?.aligned_face_base64;
+      const face2 = data?.image2?.aligned_face_base64;
+      if (!face1 || !face2) {
+        faces.style.display = "none";
+        return;
+      }
+      face1Preview.src = `data:image/png;base64,${face1}`;
+      face2Preview.src = `data:image/png;base64,${face2}`;
+      faces.style.display = "grid";
+    }
+
+    async function parseResponse(response) {
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { success: false, error: { message: text || "服务返回了非 JSON 内容" } };
+      }
+    }
+
+    thresholdSlider.addEventListener("input", () => {
+      thresholdDisplay.textContent = Number(thresholdSlider.value).toFixed(2);
+    });
+
+    bindPreview("file1", "preview1", "name1");
+    bindPreview("file2", "preview2", "name2");
+
+    submitBtn.addEventListener("click", async () => {
+      const file1 = document.getElementById("file1").files[0];
+      const file2 = document.getElementById("file2").files[0];
+
+      if (!file1 || !file2) {
+        resetVisuals();
+        result.textContent = "请先选择两张图片。";
+        setStatus("缺少图片，请补充后再试。", true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file1", file1);
+      formData.append("file2", file2);
+      formData.append("return_face_image", String(returnFaceImage.checked));
+      formData.append("threshold", thresholdSlider.value);
+
+      submitBtn.disabled = true;
+      resetVisuals();
+      result.textContent = "处理中，请稍候...";
+      setStatus("正在调用服务并完成人脸检测、对齐和比对。");
+
+      try {
+        const response = await fetch("/api/v1/face/verify", {
+          method: "POST",
+          body: formData
+        });
+        const data = await parseResponse(response);
+        result.textContent = JSON.stringify(data, null, 2);
+
+        if (!response.ok || data.success === false) {
+          setStatus(data?.error?.message || "比对失败", true);
+          return;
+        }
+
+        renderSummary(data);
+        renderFaces(data);
+        setStatus("比对完成。");
+      } catch (error) {
+        result.textContent = String(error);
+        setStatus("请求失败，请检查服务是否已启动。", true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+services:
+  facecompare:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: facecompare
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      APP_RELOAD: "false"
+      APP_WORKERS: "1"
+    volumes:
+      - ./models:/app/models
+    restart: unless-stopped
