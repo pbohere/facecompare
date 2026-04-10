@@ -235,21 +235,3 @@ pytest
 ```
 
 这个仓库已经包含一套最小 CI，推到 GitHub 后会自动跑接口 smoke tests。
-
-## Open Source Checklist
-
-如果你要把它整理成更像样的公开仓库，建议保持这几个习惯：
-
-- 不要提交 `.env`
-- 不要提交本地缓存和 `__pycache__`
-- 不要直接提交大模型文件到 GitHub
-- 在 README 里明确模型来源、阈值说明和安全边界
-- 对公网部署默认关闭 image URL 输入
-
-## Next Ideas
-
-- 增加模型预热和启动期 readiness 检查
-- 增加批量比对接口
-- 增加更细粒度的错误码和审计日志
-- 为 detector/embedder 做可插拔抽象
-- 补充 benchmark 与示例图片
